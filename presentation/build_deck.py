@@ -184,7 +184,7 @@ card(s, 0.52 + cw + cg, 4.05, cw, 2.35, "02", "Developer approves",
      "Every phase ends at a gate: automatic checks plus the developer's approval.")
 card(s, 0.52 + 2 * (cw + cg), 4.05, cw, 2.35, "03", "Traceable by ID",
      "REQ → use case → design element → @trace in the code → test. Follow it both ways.")
-notes(s, "1:00. Code generation is solved well enough by today's models. The wings around it, requirements, design, tests, deployment and maintenance, are where projects go wrong. Our answer has three parts: design first, the developer approves every phase, and every artefact carries an ID so it can be traced.")
+notes(s, "0:45. Code generation is solved well enough by today's models. The wings around it, requirements, design, tests, deployment and maintenance, are where projects go wrong. Our answer has three parts: design first, the developer approves every phase, and every artefact carries an ID so it can be traced.")
 
 # 3 Architecture --------------------------------------------------------------
 s = new_slide("Nur Titel")
@@ -239,7 +239,7 @@ box(s, rx, 4.15, rw, 1.47, fill=MINT, shape=MSO_SHAPE.RECTANGLE, anchor=MSO_ANCH
     size=13, name="Artefacts files")
 arrow(s, tx + tw + 0.02, 3.65, rx - 0.02, 3.1)
 arrow(s, tx + tw + 0.02, 4.2, rx - 0.02, 4.75)
-notes(s, "1:30. The developer works in a SvelteKit UI; HTTP actions go in, events come back over SSE. The orchestrator is plain code: it owns the phases, the gates and staleness, and starts one agent per run with a brief. Sonnet 5.5 runs the phase agents. Haiku 5.5 runs the parallel workers, one file each, cheap and fast, and escalates to Sonnet on the third attempt; Haiku also writes the short gate summary. Opus 5.5 runs maintenance, because it has to reason over every artefact at once. Every write goes through one tool registry: zod-validated tools with a scope per agent, the same tools served over stdio as an MCP server. Docker runs typecheck, tests and the deploy check. How the artefacts stay in sync is the next slide.")
+notes(s, "1:00. The developer works in a SvelteKit UI; HTTP actions go in, events come back over SSE. The orchestrator is plain code: it owns the phases, the gates and staleness, and starts one agent per run with a brief. Sonnet 5.5 runs the phase agents. Haiku 5.5 runs the parallel workers, one file each, cheap and fast, and escalates to Sonnet on the third attempt; Haiku also writes the short gate summary. Opus 5.5 runs maintenance, because it has to reason over every artefact at once. Every write goes through one tool registry: zod-validated tools with a scope per agent, the same tools served over stdio as an MCP server. Docker runs typecheck, tests and the deploy check. How the artefacts stay in sync is the next slide.")
 
 # 4 Traceability and sync -----------------------------------------------------------
 s = new_slide("Nur Titel")
@@ -284,7 +284,7 @@ box(s, 0.52, 5.85, 12.29, 0.62, fill=CARD, shape=MSO_SHAPE.RECTANGLE, align=PP_A
     runs=[[("Source of truth: ", {"bold": True, "color": GREEN}),
            ("one JSON design model behind every diagram; agents edit it through a zod-checked tool, never Mermaid.", {})]],
     size=14, name="Source of truth")
-notes(s, "0:45. Every artefact carries the same IDs. REQ-002 in the to do app: its use case UC-003 and sequence SEQ-003 call setDone on TaskService, DSN-007; the class carries an @trace comment with its IDs; the test for acceptance criterion 1 is named after it. The diagrams are rendered from one JSON model, so they cannot disagree. And because the code names its design element, we compare the code with the design and the developer repairs either side. You will follow this chain live in demo step 2.")
+notes(s, "0:30. Every artefact carries the same IDs. REQ-002 in the to do app: its use case UC-003 and sequence SEQ-003 call setDone on TaskService, DSN-007; the class carries an @trace comment with its IDs; the test for acceptance criterion 1 is named after it. The diagrams are rendered from one JSON model, so they cannot disagree. And because the code names its design element, we compare the code with the design and the developer repairs either side. You will follow this chain live in demo step 4.")
 
 # 5 Workflow ------------------------------------------------------------------
 s = new_slide("Nur Titel")
@@ -369,7 +369,7 @@ for i, (h, b) in enumerate(limits):
     text(s, x + 0.2, 4.93, cw - 0.4, 0.3, h, size=14, bold=True, color=GREEN)
     text(s, x + 0.2, 5.3, cw - 0.4, 1.2, b, size=13)
 source(s, "showcases/, evidence/scaling-comparison.md (to do: 22 runs, $1.73; booking: 20 runs, $2.63; auction: 35 runs, $6.33 in total)")
-notes(s, "1:15. To do is the small one we just demoed: 10 requirements and 5 classes, taken through a due date change ticket with 48 tests green, for 1.73 dollars over 22 runs. Booking is medium: 12 requirements and 14 classes, taken through a design change ticket that moved the overlap rule into one class, with 58 tests green, for 2.63 dollars over 20 runs. Auction is the larger one: 23 classes on four nodes, two live services, taken through a reserve price change ticket with 57 tests green, for 6.33 dollars over 35 runs. Where it broke: the gates were green while concurrent bids could overwrite each other, because generated tests do not race requests; the design agent adds infrastructure outside our stack; and the auction ticket showed two gate problems, which we have since fixed.")
+notes(s, "0:45. To do is the small one we just demoed: 10 requirements and 5 classes, taken through a due date change ticket with 48 tests green, for 1.73 dollars over 22 runs. Booking is medium: 12 requirements and 14 classes, taken through a design change ticket that moved the overlap rule into one class, with 58 tests green, for 2.63 dollars over 20 runs. Auction is the larger one: 23 classes on four nodes, two live services, taken through a reserve price change ticket with 57 tests green, for 6.33 dollars over 35 runs. Where it broke: the gates were green while concurrent bids could overwrite each other, because generated tests do not race requests; the design agent adds infrastructure outside our stack; and the auction ticket showed two gate problems, which we have since fixed.")
 
 # 8 Lessons learned -----------------------------------------------------------
 s = new_slide("Nur Titel")
