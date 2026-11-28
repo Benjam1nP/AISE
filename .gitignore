@@ -36,3 +36,6 @@ results.sarif
 /.claude/skills/
 /.agents/
 /skills-lock.json
+
+# our presentation material, kept local only
+/presentation/
