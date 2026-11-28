@@ -1,8 +1,8 @@
 // Resets the live demo (presentation/INSTRUCTIONS.md) to its exact starting point. Run it before
 // every rehearsal and before the talk; it costs nothing and needs no API key or Docker.
 //   npx tsx scripts/demo-reset.ts                 fresh demo projects
-//   npx tsx scripts/demo-reset.ts --apply bug     the injected bug (step 3), if typing it live fails
-//   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 4), if typing it live fails
+//   npx tsx scripts/demo-reset.ts --apply bug     the injected bug (step 5), if typing it live fails
+//   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 8), if typing it live fails
 // It writes only gitignored scratch projects: `demo-new` (blank, for the P1 step), and `demo` and
 // `demo-design`, each a copy of showcases/todo with its prepared overlay from
 // presentation/demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
@@ -10,7 +10,7 @@
 import { existsSync } from 'node:fs';
 import { cp, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Orchestrator } from '../src/lib/server/orchestrator/orchestrator';
 
 export const DEMO = 'demo';
@@ -21,7 +21,7 @@ const COPIES = [DEMO, DESIGN];
 const SOURCE = 'todo';
 const SERVICE = 'src/tasks-app/TaskService.ts';
 
-/** The hand edits of steps 3 and 4, the same ones the presenter types in the editor. */
+/** The hand edits of steps 5 and 8, the same ones the presenter types in the editor. */
 export const EDITS = {
 	// Off by one: a task due today counts as overdue, so the REQ-010 AC4 test fails.
 	bug: {
@@ -54,7 +54,9 @@ export async function resetDemo(root: string, overlays: string): Promise<void> {
 			filter: (src) => path.relative(source, src).split(path.sep)[0] !== 'data'
 		});
 		const overlay = path.join(overlays, name);
-		if (existsSync(overlay)) await cp(overlay, dir, { recursive: true });
+		// A missing overlay would leave TCK-002 or the design change out without a word.
+		if (!existsSync(overlay)) throw new Error(`No overlay at ${overlay}`);
+		await cp(overlay, dir, { recursive: true });
 	}
 	await new Orchestrator({ root }).createProject(BLANK);
 }
@@ -80,7 +82,7 @@ async function main() {
 		console.log(`Applied the ${name} edit to ${path.join(DEMO, EDITS[name].file)}`);
 		return;
 	}
-	await resetDemo(root, path.resolve('presentation/demo/overlay'));
+	await resetDemo(root, fileURLToPath(new URL('../presentation/demo/overlay', import.meta.url)));
 	console.log(`Reset ${[...COPIES, BLANK].join(', ')} in ${root}`);
 }
 

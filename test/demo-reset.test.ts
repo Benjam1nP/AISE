@@ -57,6 +57,12 @@ describe('resetDemo', () => {
 		expect(await treeHash(path.join(root, DEMO))).not.toBe(first);
 	});
 
+	it('refuses to build a copy without its overlay', async () => {
+		const empty = await mkdtemp(path.join(tmpdir(), 'aise-no-overlay-'));
+		await expect(resetDemo(root, empty)).rejects.toThrow(/No overlay/);
+		await rm(empty, { recursive: true, force: true });
+	});
+
 	it('never copies the SQLite data of a local run', async () => {
 		await cp(path.join(root, 'todo/package.json'), path.join(root, 'todo/data/todo.db'));
 		await resetDemo(root, OVERLAYS);
