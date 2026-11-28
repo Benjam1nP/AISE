@@ -321,7 +321,48 @@ export function validateDesign(
 		});
 	});
 
+	design.sequences.forEach((seq, i) => {
+		const missing = unshownErrorOutcomes(design, seq);
+		if (missing.length === 0) return;
+		warnings.push({
+			path: `sequences[${i}]`,
+			message: `sequence ${seq.id} ${seq.name} calls methods that can end in ${list(missing)}, but no step label names it, so the diagram shows only the happy path: label the step where it happens with the outcome (for example "notFound: 404") or add a step for it, or say in your reply why it stays`
+		});
+	});
+
 	return { issues, warnings, normalised };
+}
+
+const ERROR_OUTCOME = /not.?found|invalid|error|reject|forbidden|unauthori|conflict|denied|fail/i;
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** String literals of a type that name an error outcome, e.g. `"ok" | "notFound"` gives `notFound`. */
+const errorLiterals = (type: string): string[] =>
+	[...type.matchAll(/"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'/g)]
+		.map((m) => m[1] ?? m[2])
+		.filter((l) => ERROR_OUTCOME.test(l));
+
+/**
+ * Error outcomes (`"notFound"`, `"invalid"`) in the return types of the methods a sequence calls,
+ * directly or in the attributes of a class it returns (a TaskResult), that no step label of the
+ * sequence mentions. Messages cannot branch, so the label of a step is where an outcome is shown;
+ * spelling is ignored (`not found`, `notFound` and `not_found` match).
+ */
+function unshownErrorOutcomes(design: DesignDoc, seq: DesignDoc['sequences'][number]): string[] {
+	const byName = new Map(design.classes.map((c) => [c.name, c]));
+	const names = new Set(byName.keys());
+	const outcomes = new Set<string>();
+	for (const msg of seq.messages) {
+		const method = design.classes
+			.find((c) => c.id === msg.toId)
+			?.methods.find((m) => m.name === msg.method);
+		if (!method) continue;
+		const types = [method.returnType];
+		for (const n of namesIn(method.returnType, names))
+			types.push(...(byName.get(n)?.attributes.map((a) => a.type) ?? []));
+		for (const l of types.flatMap(errorLiterals)) outcomes.add(l);
+	}
+	const shown = squash(seq.messages.map((m) => m.label ?? '').join(' '));
+	return [...outcomes].filter((o) => !shown.includes(squash(o)));
 }
 
 /**

@@ -3,6 +3,7 @@ import {
 	activeTabId,
 	attentionPhase,
 	fileBelongsToTab,
+	openingPhase,
 	tabForFile,
 	selectedTicketId,
 	ticketsTabOpen,
@@ -84,6 +85,25 @@ describe('attentionPhase', () => {
 		expect(
 			attentionPhase(phases({ P1: 'not_started', P2: 'not_started', P4: 'not_started' }), undefined)
 		).toBe('P1');
+	});
+});
+
+describe('openingPhase', () => {
+	const walking = [{ status: 'done' }, { status: 'in_progress' }];
+
+	it('is P7 while a ticket is in progress, so the page opens on its walk and chat', () => {
+		expect(openingPhase(phases({ P5: 'approved', P6: 'approved' }), undefined, walking)).toBe('P7');
+		expect(openingPhase(phases(), 'P7', walking)).toBe('P7');
+	});
+
+	it('follows a phase run of the walk, then returns to P7', () => {
+		expect(openingPhase(phases(), 'P4', walking)).toBe('P4');
+	});
+
+	it('is the phase that needs attention without a ticket in progress', () => {
+		const settled = [{ status: 'done' }, { status: 'rejected' }, { status: 'triaged' }];
+		expect(openingPhase(phases(), undefined, [])).toBe('P5');
+		expect(openingPhase(phases(), undefined, settled)).toBe('P5');
 	});
 });
 

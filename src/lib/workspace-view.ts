@@ -24,6 +24,20 @@ export function attentionPhase(phases: State['phases'], activeRun: PhaseId | und
 	return approved('P2') && !approved('P4') ? 'P4' : 'P1';
 }
 
+/**
+ * The phase the page opens on until the developer picks one: P7 while a ticket is in progress (its
+ * walk and chat), unless a phase run is writing, else the phase that needs attention.
+ */
+export function openingPhase(
+	phases: State['phases'],
+	activeRun: PhaseId | undefined,
+	tickets: readonly { status: string }[]
+): WorkPhase {
+	const walking = tickets.some((t) => t.status === 'in_progress');
+	if (walking && (activeRun === undefined || activeRun === 'P7')) return 'P7';
+	return attentionPhase(phases, activeRun);
+}
+
 const isTestPath = (path: string) => path.startsWith('test/');
 
 /** The tab that shows a file: a test file in the Tests tab when it exists, anything else in Code. */

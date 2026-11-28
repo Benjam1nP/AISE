@@ -94,6 +94,7 @@ import {
 import { readDesignReview, uncoveredCriteria } from '../core/tools/coverage';
 import { DESIGN_PATH } from '../core/tools/design';
 import { deployCheck, type DeployCheckResult } from '../core/tools/deploy';
+import { ensureDockerUp } from '../core/docker/run';
 import { ToolError, type ToolContext } from '../core/tools/index';
 import {
 	DesignProposals,
@@ -273,6 +274,8 @@ type Deps = {
 	run?: typeof runAgent;
 	summarise?: typeof summariseRun;
 	generate?: typeof generateCode;
+	/** Throws ToolError when Docker is down; code generation checks it before it writes anything. */
+	dockerUp?: () => Promise<void>;
 	checks?: typeof runCodeChecks;
 	generateTests?: typeof generateTests;
 	testChecks?: typeof runTestChecks;
@@ -765,6 +768,7 @@ export class Orchestrator {
 	private readonly run: typeof runAgent;
 	private readonly summarise: typeof summariseRun;
 	private readonly generate: typeof generateCode;
+	private readonly dockerUp: NonNullable<Deps['dockerUp']>;
 	private readonly checks: typeof runCodeChecks;
 	private readonly testgen: typeof generateTests;
 	private readonly testChecks: typeof runTestChecks;
@@ -779,6 +783,7 @@ export class Orchestrator {
 		this.run = deps.run ?? runAgent;
 		this.summarise = deps.summarise ?? summariseRun;
 		this.generate = deps.generate ?? generateCode;
+		this.dockerUp = deps.dockerUp ?? ensureDockerUp;
 		this.checks = deps.checks ?? runCodeChecks;
 		this.testgen = deps.generateTests ?? generateTests;
 		this.testChecks = deps.testChecks ?? runTestChecks;
@@ -1971,6 +1976,12 @@ export class Orchestrator {
 		reqs: RequirementsDoc | null
 	): Promise<string> {
 		if (!reqs) throw new ConflictError('Generating code needs the requirements');
+		// Every run ends with Docker checks, so find out now, before a worker writes a file.
+		try {
+			await this.dockerUp();
+		} catch (e) {
+			throw e instanceof ToolError ? new ConflictError(e.message) : e;
+		}
 		const def = this.agents.code;
 		const { run } = await this.openRun(store, name, claim, 'P4', def.name, GENERATE_MESSAGE, true, {
 			designHashes: designHashesOf(design)

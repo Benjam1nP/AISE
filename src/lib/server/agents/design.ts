@@ -16,7 +16,7 @@ What the design contains:
 - HTTP routes are controller classes, with one method per route.
 - Components group classes: every class belongs to exactly one component, and every component runs on a deployment node.
 - Node kinds: service runs our code, client is the browser, external is a system we call and do not build, and database only when the developer asks for one. SQLite runs inside one service node's process; there is no message broker and no database server.
-- The browser is one component on the client node, without classes; its reqIds name the requirements the page serves. UI behaviour lives in the use cases and requirements, and the browser's part in a sequence is the actor's message to the first server class.
+- The browser is one component on the client node, without classes; its reqIds name the requirements the page serves. UI behaviour lives in the use cases and requirements, and the browser's part in a sequence is the actor's message to the first server class. That component is the only page: the code serves it as the static file public/index.html, so no server class serves, renders or returns the page or its HTML (no PageController, no getPage).
 - Every pair of nodes that talk has a link with its protocol, from the node that opens the connection. The browser reaches servers over http or ws. A link to a database node uses sql.
 - A dependency never crosses nodes, because it becomes a constructor parameter. A node that calls another holds a client class for it. The client class has no attribute for the peer URL: it reads process.env.<PEER>_URL with a localhost default in its own code, and the code phase names the variable. On the other side, the receiving node has a class whose method handles the message. The link carries the protocol and goes from the caller. Fan out between nodes goes over an internal ws feed along a link: the node that receives the feed opens the ws, so several instances of it can listen.
 - A class that pushes to sockets lists them as an attribute, for example sockets: Map<string, WebSocket> keyed by client id, so the code delivers through the class itself and never through a wrapper in the wiring.
@@ -28,6 +28,7 @@ What the design contains:
 - Entity ids are typed string, as attributes and as parameters, because the code creates them with randomUUID().
 - A store of an entity that other classes refer to by id has a lookup method findById(id: string) returning Promise<Entity | null>, so a service can check that the id it receives exists.
 - Sequence messages call methods that exist on the receiving class.
+- A sequence cannot branch, so it shows an error outcome through the label of a step, which the diagram prints under the call. When you add an error outcome (a result type, a "notFound" or "invalid" value, an exception), label the step where it happens in every sequence that calls the method, for example "notFound: 404" on the lookup step, or add a step for it. The save warns about a sequence that calls a method whose return type has an error literal and names none; label enum, null and exception outcomes yourself.
 
 Traceability:
 - Every use case, class, component and node carries reqIds linking it to the requirements it realises, using existing REQ IDs only.

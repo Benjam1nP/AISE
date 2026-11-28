@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToolError } from '../tools/registry';
 import { ensureRunnerImage } from './image';
-import { DOCKER_DOWN, docker, runInRunner } from './run';
+import { DOCKER_DOWN, docker, ensureDockerUp, runInRunner } from './run';
 
 // A fake `docker` on PATH, so the process handling is tested without Docker. POSIX only.
 // docker gets a minimal env, so the fake knows its folder from the script text and reads its
@@ -24,6 +24,7 @@ case "$1" in
     if [ -f "$D/daemon-down" ]; then
       echo "Cannot connect to the Docker daemon at x. Is the docker daemon running?" >&2; exit 1
     fi
+    if [ -f "$D/version-fail" ]; then echo "unexpected failure" >&2; exit 1; fi
     echo 29; exit 0 ;;
   run)
     echo $$ > "$D/pid"
@@ -134,6 +135,17 @@ describe.skipIf(process.platform === 'win32')('docker CLI handling (fake docker)
 			);
 			expect(err).toBeInstanceOf(ToolError);
 			expect((err as ToolError).message).toBe(DOCKER_DOWN);
+		});
+
+		it('ensureDockerUp passes when the daemon answers and throws DOCKER_DOWN when it is down', async () => {
+			await expect(ensureDockerUp()).resolves.toBeUndefined();
+			await flag('daemon-down');
+			await expect(ensureDockerUp()).rejects.toThrow(DOCKER_DOWN);
+		});
+
+		it('ensureDockerUp throws DOCKER_DOWN when the probe fails with an unknown error', async () => {
+			await flag('version-fail');
+			await expect(ensureDockerUp()).rejects.toThrow(DOCKER_DOWN);
 		});
 
 		it('reports Docker down on a socket permission error from the CLI', async () => {

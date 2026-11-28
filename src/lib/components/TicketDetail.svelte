@@ -233,7 +233,7 @@
 						{#if step.status === 'awaiting_approval' && !blocked}
 							<div>
 								<Button size="sm" variant="primary" onclick={() => onselectphase(step.phase)}
-									>Review in {step.phase}</Button
+									>Open {step.phase} to approve</Button
 								>
 							</div>
 						{:else if step.status === 'stale'}

@@ -316,6 +316,28 @@ describe('designHashes fields', () => {
 describe('runCodeChecks', () => {
 	const ctx = (): ToolContext => ({ store, runId: 'x', projectName: 'p', agent: 'code' });
 
+	it('reports a page call with no route as drift and the API routes the page never calls (#64)', async () => {
+		await store.writeJson('.aise/design.json', DesignDoc, design());
+		await put('package.json', '{}');
+		await put(
+			'src/app/app.ts',
+			"app.get('/api/tasks', a);\napp.post('/api/tasks', b);\napp.delete('/api/tasks/:id', c);\n"
+		);
+		await put(
+			'public/index.html',
+			"<html><body><script>\nfetch('/tasks');\n</script></body></html>"
+		);
+		const checks = await runCodeChecks(ctx(), {});
+		expect(checks.drift.filter((d) => d.name === 'page calls')).toEqual([
+			expect.objectContaining({ file: 'public/index.html', line: 2 })
+		]);
+		expect(checks.unusedRoutes).toEqual([
+			'GET /api/tasks',
+			'POST /api/tasks',
+			'DELETE /api/tasks/:id'
+		]);
+	});
+
 	it('runs typecheck and drift, writes .aise/checks/P4.json with the current code hash', async () => {
 		await store.writeJson('.aise/design.json', DesignDoc, design());
 		await put('package.json', '{}');

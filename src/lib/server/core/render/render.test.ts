@@ -115,8 +115,16 @@ describe('renderSequence', () => {
 		expect(lines[2]).toBe('  participant DSN_002 as TaskController');
 		expect(lines[3]).toBe('  participant DSN_003 as TaskService');
 		expect(lines[4]).toBe('  participant DSN_004 as TaskRepository');
-		expect(lines[5]).toBe('  ACT_001->>DSN_002: postTask(title)');
+		expect(lines[5]).toBe('  ACT_001->>DSN_002: postTask(title)<br/>POST /tasks');
 		expect(lines[7]).toBe('  DSN_003->>DSN_004: create(title)');
+	});
+
+	it('shows the label of a step under its call, escaped', () => {
+		const d = design();
+		d.sequences[0].messages[2].label = '<b>notFound</b>; 404';
+		expect(renderSequence(d, 'SEQ-001')).toContain(
+			'create(title)<br/>#lt;b#gt;notFound#lt;/b#gt;#59; 404'
+		);
 	});
 
 	it('throws on an unknown sequence', () => {

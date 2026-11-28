@@ -260,6 +260,18 @@ describe('checkGate P4', () => {
 		]);
 	});
 
+	it('warns about API routes the page never calls, without blocking (#64)', () => {
+		const checks = checksAt('h1', { unusedRoutes: ['POST /api/tasks', 'DELETE /api/tasks/:id'] });
+		const g = checkGate('P4', reqs(), design(), checks, 'h1', []);
+		expect(g.passed).toBe(true);
+		expect(g.checks.at(-1)).toEqual({
+			label: 'Page uses every API route',
+			ok: false,
+			detail: 'not called: POST /api/tasks, DELETE /api/tasks/:id',
+			advisory: true
+		});
+	});
+
 	describe('App starts', () => {
 		const startGate = (over: Partial<CodeChecks>) =>
 			failed(checkGate('P4', reqs(), design(), checksAt('h1', over), 'h1', []));
