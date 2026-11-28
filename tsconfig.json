@@ -4,6 +4,6 @@
 		"strict": true,
 		"types": ["$app/types", "node"]
 	},
-	"include": ["src", "test", "vite.config.ts", "eslint.config.js"],
+	"include": ["src", "test", "scripts/demo-reset.ts", "vite.config.ts", "eslint.config.js"],
 	"exclude": ["test/docker/fixtures", "test/fixtures/p4", "test/fixtures/p5"]
 }
