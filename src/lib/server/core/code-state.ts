@@ -7,7 +7,8 @@ import { DesignDoc } from './schemas/design';
 import { NO_TSCONFIG, runTypecheck, type TypecheckResult } from './tools/check';
 import { existingTargets, runStartCheck, StartResultSchema, type StartResult } from './tools/start';
 import { DESIGN_PATH } from './tools/design';
-import { checkDrift } from './tools/drift';
+import { checkDrift, pageFiles } from './tools/drift';
+import { unusedApiRoutes } from './page-routes';
 import type { ToolContext } from './tools/registry';
 import { CODE_ROOTS, DOC_FILES } from './tools/scope';
 import type { DriftItem } from './drift';
@@ -176,6 +177,8 @@ export type CodeChecks = {
 	 * typecheck or no entry file. Absent in a file from before it was stored, which reads as not run yet.
 	 */
 	start?: StartResult | null;
+	/** `/api` routes no page script calls (#64), as `METHOD path`; advisory. Absent in older files. */
+	unusedRoutes?: string[];
 };
 
 /** A tsc error in a file under `test/`; an error without a file (no tsconfig, unparsed output) is not one. */
@@ -203,7 +206,8 @@ const CodeChecksSchema = z.object({
 	designHash: z.string().nullable().optional(),
 	typecheck: TypecheckSchema.nullable(),
 	drift: z.array(DriftItemSchema),
-	start: StartResultSchema.nullable().optional()
+	start: StartResultSchema.nullable().optional(),
+	unusedRoutes: z.array(z.string()).optional()
 }) satisfies z.ZodType<CodeChecks>;
 
 /** The stored P4 checks; null before any ran or when the file is unreadable (a stale gate, not a crash). */
@@ -280,7 +284,8 @@ export async function runCodeChecks(
 		designHash: designHashAtStart,
 		typecheck: tc,
 		drift: await checkDrift(store),
-		start: await startProject(ctx, tc, opts.start ?? runStartCheck)
+		start: await startProject(ctx, tc, opts.start ?? runStartCheck),
+		unusedRoutes: unusedApiRoutes(await pageFiles(store))
 	};
 	await writeChecks(store, checks);
 	return checks;

@@ -253,7 +253,7 @@ describe('TicketDetail in progress', () => {
 		expect(within(items[2]).queryByRole('button', { name: 'Update' })).toBeNull();
 		expect(within(items[2]).queryByRole('button', { name: 'Still valid' })).toBeNull();
 		// The blocking row keeps its own action, and the stale row can still be opened.
-		expect(within(items[1]).getByRole('button', { name: 'Review in P2' })).toBeTruthy();
+		expect(within(items[1]).getByRole('button', { name: 'Open P2 to approve' })).toBeTruthy();
 		await userEvent.click(within(items[2]).getByRole('button', { name: 'Open P4' }));
 		expect(p.onselectphase).toHaveBeenCalledWith('P4');
 	});
@@ -296,7 +296,7 @@ describe('TicketDetail in progress', () => {
 		const p = props(inProgress());
 		render(TicketDetail, p);
 		const item = within(walk()).getAllByRole('listitem')[1];
-		await userEvent.click(within(item).getByRole('button', { name: 'Review in P2' }));
+		await userEvent.click(within(item).getByRole('button', { name: 'Open P2 to approve' }));
 		expect(p.onselectphase).toHaveBeenCalledWith('P2');
 	});
 

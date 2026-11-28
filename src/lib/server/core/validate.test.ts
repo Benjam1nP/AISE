@@ -412,6 +412,59 @@ describe('validateDesign warnings', () => {
 	});
 });
 
+describe('validateDesign error outcomes in sequences (#70)', () => {
+	/** The to do refinement of #70: addTask returns a TaskResult that can say invalid or notFound. */
+	const withResult = (): DesignDoc => {
+		const d = design();
+		d.classes.push({
+			id: 'DSN-009',
+			name: 'TaskResult',
+			kind: 'interface',
+			description: 'Outcome of a task change',
+			attributes: [
+				{ name: 'status', type: '"ok" | "invalid" | "notFound"' },
+				{ name: 'error', type: 'string | null' }
+			],
+			methods: [],
+			values: [],
+			relations: [],
+			reqIds: ['REQ-001']
+		});
+		d.components[0].classIds.push('DSN-009');
+		d.classes.find((c) => c.name === 'TaskService')!.methods[0].returnType = 'Promise<TaskResult>';
+		return d;
+	};
+	const outcomeWarnings = (d: DesignDoc) =>
+		validateDesign(d, reqs()).warnings.filter((w) => w.path.startsWith('sequences['));
+
+	it('warns when a sequence calls a method that can end in an error and no step names it', () => {
+		const warnings = outcomeWarnings(withResult());
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0].path).toBe('sequences[0]');
+		expect(warnings[0].message).toContain('SEQ-001');
+		expect(warnings[0].message).toContain('invalid, notFound');
+	});
+
+	it('warns for an error literal in the return type itself', () => {
+		const d = design();
+		d.classes.find((c) => c.name === 'TaskService')!.methods[0].returnType =
+			'Promise<"ok" | "not_found">';
+		expect(outcomeWarnings(d)[0]?.message).toContain('not_found');
+	});
+
+	it('is quiet once a step label names every error outcome, however it is spelled', () => {
+		const d = withResult();
+		d.sequences[0].messages[1].label = 'invalid: empty title, 400';
+		expect(outcomeWarnings(d)[0]?.message).toContain('notFound');
+		d.sequences[0].messages[2].label = 'not found: 404';
+		expect(outcomeWarnings(d)).toEqual([]);
+	});
+
+	it('ignores literal types that are not errors', () => {
+		expect(outcomeWarnings(design())).toEqual([]);
+	});
+});
+
 describe('nextFreeIds', () => {
 	it('gives the number after the highest of each prefix, DSN shared by classes, components and nodes', () => {
 		expect(nextFreeIds(design())).toEqual({

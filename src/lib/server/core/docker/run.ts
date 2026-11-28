@@ -169,6 +169,13 @@ export async function docker(
 	return r;
 }
 
+/** A cheap probe that throws ToolError(DOCKER_DOWN) when the CLI is missing or the daemon is down. */
+export async function ensureDockerUp(): Promise<void> {
+	const r = await docker(['version', '--format', '{{.Server.Version}}'], { timeoutMs: 10_000 });
+	// A hung daemon or an error the DAEMON_DOWN pattern misses must stop the run too.
+	if (r.timedOut || r.code !== 0) throw new ToolError(DOCKER_DOWN);
+}
+
 /** Windows host paths use forward slashes for `docker --mount`; POSIX and WSL paths stay as they are. */
 export function hostPathForDocker(p: string): string {
 	return /^[A-Za-z]:[\\/]/.test(p) ? p.replace(/\\/g, '/') : p;

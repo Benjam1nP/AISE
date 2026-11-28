@@ -106,6 +106,7 @@ const selected = (name: string) => tab(name).getAttribute('aria-selected') === '
 describe('workspace page, P7', () => {
 	it('selects P7 in the rail, opens the Tickets tab and shows no gate', async () => {
 		mount();
+		await userEvent.click(rail(/P1\s*Requirements/));
 		expect(heading('Approve the requirements')).toBeTruthy();
 		await userEvent.click(rail(/P7\s*Maintenance/));
 		expect(rail(/P7\s*Maintenance/).getAttribute('aria-current')).toBe('step');
@@ -137,6 +138,8 @@ describe('workspace page, P7', () => {
 	it('shows no stale banner while P7 is selected, and shows it again on another station', async () => {
 		mount({ staleReqIds: ['REQ-001'] });
 		const banner = /changed after you approved/;
+		expect(screen.queryByText(banner)).toBeNull();
+		await userEvent.click(rail(/P1\s*Requirements/));
 		expect(screen.queryByText(banner)).toBeTruthy();
 		await userEvent.click(rail(/P7\s*Maintenance/));
 		expect(screen.queryByText(banner)).toBeNull();
@@ -234,6 +237,30 @@ describe('workspace page, P7', () => {
 		await userEvent.click(rail(/P7\s*Maintenance/));
 		expect(heading('Chat with the maintenance agent')).toBeNull();
 		expect(screen.getByText('No ticket yet')).toBeTruthy();
+	});
+});
+
+describe('workspace page, opening', () => {
+	it('opens on the ticket in progress: P7, its chat, the Tickets tab and its walk', () => {
+		mount();
+		expect(rail(/P7\s*Maintenance/).getAttribute('aria-current')).toBe('step');
+		expect(heading('Chat with the maintenance agent')).toBeTruthy();
+		expect(screen.getByText('Chat of the older ticket')).toBeTruthy();
+		expect(selected('Tickets')).toBe(true);
+		expect(screen.getByRole('button', { name: 'Open P4' })).toBeTruthy();
+	});
+
+	it('opens on the phase that needs attention when no ticket is in progress', () => {
+		mount({ tickets: [{ ...older, status: 'done' }, newer] });
+		expect(rail(/P7\s*Maintenance/).getAttribute('aria-current')).toBeNull();
+		expect(heading('Chat with the maintenance agent')).toBeNull();
+	});
+
+	it('keeps the phase the developer picked when the data reloads', async () => {
+		const { rerender } = mount();
+		await userEvent.click(rail(/P4\s*Code/));
+		await rerender({ data: { snapshot: snapshot() }, form: null } as never);
+		expect(rail(/P4\s*Code/).getAttribute('aria-current')).toBe('step');
 	});
 });
 

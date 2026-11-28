@@ -124,6 +124,8 @@ type Fake = {
 	noEntry: boolean;
 	/** Makes the fake generation report this failure after it wrote its files. */
 	generationFails: string | null;
+	/** Makes the fake Docker probe fail, as a stopped Docker Desktop does. */
+	dockerDown: boolean;
 	/** Writes only the scaffold's package.json, then fails, as a first generation that died early. */
 	scaffoldOnly: boolean;
 	/** Files the fake test generation writes, and the ones a test agent run writes. */
@@ -410,6 +412,10 @@ const fakeFixLoop: typeof fixLoop = async (opts) => {
 	return { status: 'done', text: 'Fix loop: 1 round.', usage, costUsd: 0.3, turns: 2, checked };
 };
 
+const fakeDockerUp = async () => {
+	if (fake.dockerDown) throw new ToolError(DOCKER_DOWN);
+};
+
 const newOrchestrator = (autoReview = false) =>
 	new Orchestrator({
 		root,
@@ -417,6 +423,7 @@ const newOrchestrator = (autoReview = false) =>
 		run: fakeRun,
 		summarise: fakeSummarise,
 		generate: fakeGenerate,
+		dockerUp: fakeDockerUp,
 		checks: fakeChecks,
 		generateTests: fakeGenerateTests,
 		testChecks: fakeTestChecks,
@@ -531,6 +538,7 @@ beforeEach(async () => {
 		checksHold: null,
 		noEntry: false,
 		scaffoldOnly: false,
+		dockerDown: false,
 		generationFails: null,
 		tests: {
 			'test/UC-001.test.ts': "import { it } from 'vitest';\nit('REQ-001 AC1: added', () => {});\n"
@@ -1063,6 +1071,28 @@ describe('P4', () => {
 		expect(await status('P2')).toBe('stale');
 		await expect(orch.generateCode('todo')).rejects.toThrow(/P2 is stale/);
 		expect(fake.generateCalls).toBe(0);
+	});
+
+	it('Docker down: P2 approval and generateCode start no run and write no file (#69)', async () => {
+		await approvedP1WithDesign();
+		fake.dockerDown = true;
+		const done = nextFinished();
+		await orch.approve('todo', 'P2');
+		expect(await done).toMatchObject({ status: 'failed', error: DOCKER_DOWN });
+
+		const err = await orch.generateCode('todo').catch((e: unknown) => e);
+		expect(err).toBeInstanceOf(ConflictError);
+		expect((err as Error).message).toBe(DOCKER_DOWN);
+		expect(fake.generateCalls).toBe(0);
+		const snap = await orch.snapshot('todo');
+		expect(snap.files).toEqual([]);
+		expect(snap.activeRun).toBeNull();
+		expect(snap.lastRun?.phase).toBe('P2');
+
+		fake.dockerDown = false;
+		const started = nextFinished();
+		await expect(orch.generateCode('todo')).resolves.toHaveProperty('runId');
+		await started;
 	});
 
 	it('generateCode refuses a design with validation issues, and once code exists', async () => {

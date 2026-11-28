@@ -25,8 +25,8 @@
 	import { TraceStore } from '#lib/trace-store.svelte.ts';
 	import {
 		activeTabId,
-		attentionPhase,
 		fileBelongsToTab,
+		openingPhase,
 		selectedTicketId,
 		tabForFile,
 		ticketsTabOpen,
@@ -82,13 +82,13 @@
 	// The Tickets tab opens once the tests are approved, or as soon as a ticket exists.
 	const ticketsTab = $derived(ticketsTabOpen(snapshot.state.phases, snapshot.tickets.length));
 
-	// The chat follows the phase the developer picked (P7 shows the ticket chat); until then the phase
-	// that needs attention.
+	// The chat follows the phase the developer picked (P7 shows the ticket chat); until then P7 while a
+	// ticket is in progress, else the phase that needs attention.
 	let picked: WorkPhase | undefined = $state();
 	const phase = $derived<WorkPhase>(
 		picked && !(picked === 'P7' && !ticketsTab)
 			? picked
-			: attentionPhase(snapshot.state.phases, snapshot.activeRun?.phase)
+			: openingPhase(snapshot.state.phases, snapshot.activeRun?.phase, snapshot.tickets)
 	);
 	// Below `md` one pane shows at a time: the chat, or the gate and artefact tabs.
 	let pane = $state<'left' | 'right'>('left');

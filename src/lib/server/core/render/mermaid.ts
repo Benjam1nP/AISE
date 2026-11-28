@@ -111,8 +111,10 @@ export function renderSequence(d: DesignDoc, seqId: string): string {
 	for (const m of seq.messages) {
 		const method = d.classes.find((c) => c.id === m.toId)?.methods.find((x) => x.name === m.method);
 		const params = method ? method.params.map((p) => p.name).join(', ') : '';
+		// the label is where a step shows its outcome (notFound: 404), on a second line of the message
+		const note = m.label ? `<br/>${escapeText(m.label)}` : '';
 		lines.push(
-			`  ${toMermaidId(m.fromId)}->>${toMermaidId(m.toId)}: ${escapeText(m.method)}(${escapeText(params)})`
+			`  ${toMermaidId(m.fromId)}->>${toMermaidId(m.toId)}: ${escapeText(m.method)}(${escapeText(params)})${note}`
 		);
 	}
 	return lines.join('\n');

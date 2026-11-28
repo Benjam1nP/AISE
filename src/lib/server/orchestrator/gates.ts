@@ -81,7 +81,18 @@ function codeChecks(
 			checks.drift.length === 0,
 			count(checks.drift.length, 'difference', 'differences')
 		),
-		startCheck(checks)
+		startCheck(checks),
+		// A page that cannot reach part of its API (the to do page could only list, #64): a warning.
+		...(checks.unusedRoutes?.length
+			? [
+					{
+						label: 'Page uses every API route',
+						ok: false,
+						detail: `not called: ${checks.unusedRoutes.join(', ')}`,
+						advisory: true as const
+					}
+				]
+			: [])
 	];
 }
 
