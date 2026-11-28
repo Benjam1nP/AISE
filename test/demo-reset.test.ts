@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -58,9 +59,16 @@ describe('resetDemo', () => {
 	});
 
 	it('refuses to build a copy without its overlay', async () => {
+		await resetDemo(root, OVERLAYS);
 		const empty = await mkdtemp(path.join(tmpdir(), 'aise-no-overlay-'));
-		await expect(resetDemo(root, empty)).rejects.toThrow(/No overlay/);
-		await rm(empty, { recursive: true, force: true });
+		try {
+			await expect(resetDemo(root, empty)).rejects.toThrow(/No overlay/);
+		} finally {
+			await rm(empty, { recursive: true, force: true });
+		}
+		// Nothing was deleted: the last demo state is still there.
+		for (const name of [DEMO, DESIGN, BLANK])
+			expect(existsSync(path.join(root, name, '.aise/state.json'))).toBe(true);
 	});
 
 	it('never copies the SQLite data of a local run', async () => {
