@@ -1,5 +1,7 @@
 docs/
 showcases/
+# recorded app output for the demo overlays, kept byte for byte
+presentation/demo/
 .superpowers/
 .agents/
 .venv/
