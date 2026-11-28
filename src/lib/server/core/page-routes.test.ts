@@ -73,6 +73,15 @@ describe('page routes (#64)', () => {
 		]);
 	});
 
+	it('ignores routes registered in a test file under src/app/', () => {
+		const files = [
+			{ path: 'src/app/app.ts', text: app },
+			{ path: 'src/app/app.test.ts', text: "app.get('/tasks', stub);" },
+			{ path: 'src/task-app/PageController.ts', text: broken }
+		];
+		expect(pageRouteDrift(files)).toHaveLength(1);
+	});
+
 	it('passes the fixed page and ignores strings outside a page', () => {
 		const files = [
 			{ path: 'src/app/app.ts', text: app },

@@ -303,7 +303,8 @@ function matches(call: string, route: string): boolean {
 }
 const fits = (call: string, route: string) => call === route || isParam(call) || isParam(route);
 
-const isRoutes = (f: ProjectText) => f.path.startsWith('src/app/') && f.path.endsWith('.ts');
+const isRoutes = (f: ProjectText) =>
+	f.path.startsWith('src/app/') && /(?<!\.test)\.ts$/.test(f.path);
 const isPublicJs = (f: ProjectText) => f.path.startsWith('public/') && f.path.endsWith('.js');
 const isPage = (f: ProjectText) =>
 	(f.path.startsWith('public/') || f.path.startsWith('src/')) && /<script\b/.test(f.text);
