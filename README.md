@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Benjam1nP/AI_Project/actions/workflows/ci.yml"><img src="https://github.com/Benjam1nP/AI_Project/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/Benjam1nP/AISE/actions/workflows/ci.yml"><img src="https://github.com/Benjam1nP/AISE/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/SvelteKit-FF3E00?logo=svelte&logoColor=white" alt="SvelteKit">
   <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
   <img src="https://img.shields.io/badge/Claude_API-D97757?logo=anthropic&logoColor=white" alt="Claude API">
@@ -55,7 +55,7 @@ Projects are listed from `AISE_PROJECTS_DIR` (default `showcases`; `.env.example
 
 ### Before a demo
 
-Deploy checks publish the generated stack on `127.0.0.1:8080` (and 8081 and up), so stop any other stack on those ports first (`docker ps`). Each rebuild leaves the old image behind; run `docker image prune` now and then.
+`npx tsx scripts/demo-reset.ts` (dev server stopped) rebuilds the demo projects `demo`, `demo-design` and `demo-new` from `showcases/todo` and the recorded output in `demo/overlay/`; it is free and needs no API key or Docker. Deploy checks publish the generated stack on `127.0.0.1:8080` (and 8081 and up), so stop any other stack on those ports first (`docker ps`). Each rebuild leaves the old image behind; run `docker image prune` now and then.
 
 ## Common commands
 
@@ -86,5 +86,4 @@ Tools: `read_requirements`, `write_requirements`, `read_design`, `update_design`
 - [CHANGELOG.md](CHANGELOG.md), [docs/decisions.md](docs/decisions.md), [docs/design-system.md](docs/design-system.md)
 - [showcases/](showcases/README.md): the three showcase projects with all their artefacts
 - [evidence/](evidence/README.md): the evidence for each grading criterion
-- [presentation/](presentation/INSTRUCTIONS.md): slides and demo script
 - [docs/context/INDEX.md](docs/context/INDEX.md): course material and requirements as Markdown

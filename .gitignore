@@ -27,10 +27,8 @@ results.sarif
 !/showcases/auction/
 # runtime SQLite files of a showcase run
 /showcases/*/data/
-# presentation template, copied in locally
-/presentation/template/
 
-# course slides (instructor material, docs/context has the Markdown); our own slides go in presentation/
+# course slides (instructor material, docs/context has the Markdown); our own slides stay local in presentation/
 /docs/pdf/slides/
 # third party agent skills and their lockfile, local only (install with `npx skills add`)
 /.claude/skills/

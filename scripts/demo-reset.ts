@@ -1,11 +1,11 @@
-// Resets the live demo (presentation/INSTRUCTIONS.md) to its exact starting point. Run it before
+// Resets the live demo (script in the local presentation/INSTRUCTIONS.md) to its exact starting point. Run it before
 // every rehearsal and before the talk; it costs nothing and needs no API key or Docker.
 //   npx tsx scripts/demo-reset.ts                 fresh demo projects
 //   npx tsx scripts/demo-reset.ts --apply bug     the injected bug (step 5), if typing it live fails
-//   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 8), if typing it live fails
+//   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 9), if typing it live fails
 // It writes only gitignored scratch projects: `demo-new` (blank, for the P1 step), and `demo` and
 // `demo-design`, each a copy of showcases/todo with its prepared overlay from
-// presentation/demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
+// demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
 // The committed showcase is only read. Stop the dev server first: it keeps live runs in memory.
 import { existsSync } from 'node:fs';
 import { cp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -22,7 +22,7 @@ const COPIES = [DEMO, DESIGN];
 const SOURCE = 'todo';
 const SERVICE = 'src/tasks-app/TaskService.ts';
 
-/** The hand edits of steps 5 and 8, the same ones the presenter types in the editor. */
+/** The hand edits of steps 5 and 9, the same ones the presenter types in the editor. */
 export const EDITS = {
 	// Off by one: a task due today counts as overdue, so the REQ-010 AC4 test fails.
 	bug: {
@@ -88,7 +88,7 @@ async function main() {
 		console.log(`Applied the ${name} edit to ${path.join(DEMO, EDITS[name].file)}`);
 		return;
 	}
-	await resetDemo(root, fileURLToPath(new URL('../presentation/demo/overlay', import.meta.url)));
+	await resetDemo(root, fileURLToPath(new URL('../demo/overlay', import.meta.url)));
 	console.log(`Reset ${[...COPIES, BLANK].join(', ')} in ${root}`);
 }
 
