@@ -5,7 +5,7 @@
 //   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 8), if typing it live fails
 // It writes only gitignored scratch projects: `demo-new` (blank, for the P1 step), and `demo` and
 // `demo-design`, each a copy of showcases/todo with its prepared overlay from
-// presentation/demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
+// demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
 // The committed showcase is only read. Stop the dev server first: it keeps live runs in memory.
 import { existsSync } from 'node:fs';
 import { cp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -88,7 +88,7 @@ async function main() {
 		console.log(`Applied the ${name} edit to ${path.join(DEMO, EDITS[name].file)}`);
 		return;
 	}
-	await resetDemo(root, fileURLToPath(new URL('../presentation/demo/overlay', import.meta.url)));
+	await resetDemo(root, fileURLToPath(new URL('../demo/overlay', import.meta.url)));
 	console.log(`Reset ${[...COPIES, BLANK].join(', ')} in ${root}`);
 }
 

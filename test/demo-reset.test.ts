@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { applyEdit, BLANK, DEMO, DESIGN, EDITS, resetDemo } from '../scripts/demo-reset';
 
 const SHOWCASE = path.resolve('showcases/todo');
-const OVERLAYS = path.resolve('presentation/demo/overlay');
+const OVERLAYS = path.resolve('demo/overlay');
 
 /** One hash over every file of a folder, so any write into it shows. */
 async function treeHash(dir: string): Promise<string> {

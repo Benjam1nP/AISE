@@ -46,7 +46,8 @@ C1 phases beyond coding, C2 artefact alignment under change, C3 usability, C4 do
 - `test/` tests outside `src/`.
 - `showcases/<name>/` the three hand in projects (todo, booking, auction) with their `.aise/` artefacts; index in `showcases/README.md`. Tickets (`.aise/tickets.json` and the ticket chats) are committed with the showcase they belong to. Any other folder under `showcases/` is gitignored scratch.
 - `evidence/` the evidence per grading criterion (index in `evidence/README.md`): scaling comparison, change propagation, injected bug, artefact quality.
-- `presentation/` slide and demo instructions.
+- `presentation/` slides and demo instructions, local only (gitignored).
+- `demo/overlay/` recorded LLM output that `scripts/demo-reset.ts` copies into the demo projects.
 - `test/fixtures/projects/todo/` a to do project at P2 (requirements and design) for tests.
 
 ## Commands
@@ -68,7 +69,7 @@ Node 22.9 or newer. Run `npm ci`, then copy `.env.example` to `.env` (gitignored
 - `npx tsx scripts/smoke-p5.ts [--fix-loop]` live smoke run of P4 code generation and then P5 test generation on the to do design; needs `ANTHROPIC_API_KEY` and Docker, costs API credit (up to the $3 guard for the code plus the $2 guard for the tests, and up to $3 more because test generation starts the fix loop by itself when a code bug finding stays open), not run in CI; `--fix-loop` starts the loop through the orchestrator when none started by itself and findings or unexplained failures remain
 - `npx tsx scripts/smoke-p6.ts` live smoke run of P6 deployment on the to do design and the P4 fixture code; needs `ANTHROPIC_API_KEY` and Docker, costs API credit (up to the $1 guard), not run in CI
 - `npx tsx scripts/smoke-p7.ts` live smoke run of P7: one change ticket ("Tasks need a due date") from triage to the change report on the to do fixture project; needs `ANTHROPIC_API_KEY` and Docker, costs API credit (stops above the $6 guard), not run in CI; `--setup-only` checks the starting point without an LLM
-- `npx tsx scripts/demo-reset.ts [--apply bug|drift]` rebuilds the gitignored demo projects `demo`, `demo-design` and `demo-new` from `showcases/todo` and `presentation/demo/overlay/` (stop the dev server first); `--apply` writes the hand edit of demo step 5 or 8; free, no API key or Docker
+- `npx tsx scripts/demo-reset.ts [--apply bug|drift]` rebuilds the gitignored demo projects `demo`, `demo-design` and `demo-new` from `showcases/todo` and `demo/overlay/` (stop the dev server first); `--apply` writes the hand edit of demo step 5 or 8; free, no API key or Docker
 - `npx tsx scripts/run-showcase.ts <auction|booking> [approve|p6|p7|drift|bug|check] [--override P4] [--anyway]` drives a committed showcase in place: P4 approval (which starts test generation when there are no tests), P5 approval, P6, the showcase's P7 change ticket (resumes an open one, also one stopped after triage; starts the fix loop once when the P5 gate fails on open code bug findings) and final checks; `drift` (auction only, only when named) makes two hand edits in `src/` and takes each through a drift ticket, one repaired into the design and one in the code; `bug` (booking only, only when named) drops the overlap check by hand and takes it through Run tests, Explain failures, Apply fix and Run tests again (C7 evidence); it stops at P1 open questions unless `--anyway` turns them into assumptions, and rejects an unknown showcase or step; needs `ANTHROPIC_API_KEY` and Docker, costs API credit, not run in CI
 
 CI runs `check`, `lint` and `test` (job `verify`) and `test:docker` (job `docker`) on pull requests and on pushes to `main`. Run all four before committing.
