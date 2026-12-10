@@ -46,7 +46,6 @@ C1 phases beyond coding, C2 artefact alignment under change, C3 usability, C4 do
 - `test/` tests outside `src/`.
 - `showcases/<name>/` the three hand in projects (todo, booking, auction) with their `.aise/` artefacts; index in `showcases/README.md`. Tickets (`.aise/tickets.json` and the ticket chats) are committed with the showcase they belong to. Any other folder under `showcases/` is gitignored scratch.
 - `evidence/` the evidence per grading criterion (index in `evidence/README.md`): scaling comparison, change propagation, injected bug, artefact quality.
-- `presentation/` slides and demo instructions, local only (gitignored).
 - `demo/overlay/` recorded LLM output that `scripts/demo-reset.ts` copies into the demo projects.
 - `test/fixtures/projects/todo/` a to do project at P2 (requirements and design) for tests.
 

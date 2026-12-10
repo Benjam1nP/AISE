@@ -16,9 +16,6 @@ build/
 private/
 results.sarif
 
-# agent worktrees
-.claude/worktrees/
-
 # Scratch projects: only the three showcase deliverables are tracked.
 /showcases/*
 !/showcases/README.md
@@ -28,12 +25,13 @@ results.sarif
 # runtime SQLite files of a showcase run
 /showcases/*/data/
 
-# course slides (instructor material, docs/context has the Markdown); our own slides stay local in presentation/
+# course slides (instructor material, docs/context has the Markdown)
 /docs/pdf/slides/
-# third party agent skills and their lockfile, local only (install with `npx skills add`)
-/.claude/skills/
+# agent and editor settings, third party skills and their lockfile, local only
+/.claude/
 /.agents/
+/.vscode/
 /skills-lock.json
 
-# our presentation material, kept local only
+# local only material
 /presentation/
