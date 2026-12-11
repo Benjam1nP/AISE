@@ -87,3 +87,7 @@ Tools: `read_requirements`, `write_requirements`, `read_design`, `update_design`
 - [showcases/](showcases/README.md): the three showcase projects with all their artefacts
 - [evidence/](evidence/README.md): the evidence for each grading criterion
 - [docs/context/INDEX.md](docs/context/INDEX.md): course material and requirements as Markdown
+
+## License
+
+[MIT](LICENSE)

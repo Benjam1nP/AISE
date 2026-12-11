@@ -1,11 +1,11 @@
-// Resets the live demo (script in the local presentation/INSTRUCTIONS.md) to its exact starting point. Run it before
+// Resets the live demo to its exact starting point. Run it before
 // every rehearsal and before the talk; it costs nothing and needs no API key or Docker.
 //   npx tsx scripts/demo-reset.ts                 fresh demo projects
 //   npx tsx scripts/demo-reset.ts --apply bug     the injected bug (step 5), if typing it live fails
 //   npx tsx scripts/demo-reset.ts --apply drift   the drift edit (step 9), if typing it live fails
 // It writes only gitignored scratch projects: `demo-new` (blank, for the P1 step), and `demo` and
 // `demo-design`, each a copy of showcases/todo with its prepared overlay from
-// demo/overlay/<project> on top (recorded once from real runs, see INSTRUCTIONS.md).
+// demo/overlay/<project> on top (recorded once from real runs).
 // The committed showcase is only read. Stop the dev server first: it keeps live runs in memory.
 import { existsSync } from 'node:fs';
 import { cp, readFile, rm, writeFile } from 'node:fs/promises';
