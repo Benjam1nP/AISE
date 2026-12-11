@@ -76,8 +76,6 @@ CI runs all four plus a secret scan (gitleaks) and `npm audit`. `/dev/ui` (dev s
 
 Tools: `read_requirements`, `write_requirements`, `read_design`, `update_design`, `report_coverage`, `list_files`, `read_file`, `write_file`, `delete_file`, `code_model`, `detect_drift`, `typecheck`, `run_tests`, `start_app`, `deploy_check`, `read_tickets`, `trace`. Our own agents call the same tools in process. Writes over MCP are recorded as a P7 run with backups but skip the phase gates. Discard of a P7 run (an MCP write, a ticket triage or a close) works through the orchestrator but has no button in the UI yet.
 
-`.mcp.json` also lists 21st.dev, Originkit and Aria Icons for UI reference during development; the first two read `TWENTYFIRST_API_KEY` and `ORIGIN_KIT_KEY` from `.env` and Aria Icons needs no key. None is part of the product.
-
 ## Documentation
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): agents, tools, orchestrator, event flow (living)

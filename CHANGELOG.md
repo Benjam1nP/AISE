@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The project is licensed under MIT (`LICENSE`).
+- `.mcp.json` lists only the `aise` server; the README and `.env.example` no longer mention the 21st.dev, Originkit and Aria Icons dev tooling servers.
 - Live demo: `scripts/demo-reset.ts` rebuilds three gitignored scratch copies of the to do showcase (`demo`, `demo-design`, `demo-new`) from recorded runs in `demo/overlay/`, free and without Docker; `--apply bug|drift` writes the hand edit of a demo step. The slides and the demo script stay local in `presentation/` (#10).
 - P4 checks the page against the API: a path the page's scripts call that no route in `src/app/` registers is a drift item (blocks the gate, the code agent sees it in `detect_drift`), and `/api` routes the page never calls show as the warning "Page uses every API route". The to do run's first page fetched `/tasks` instead of `/api/tasks` and passed the gate (#64).
 - One page per project: the design agent never adds a server class that serves the page (the browser component is `public/index.html`), the code agent gives the page a control for every `/api` route and serves no HTML from `src/`, and the ticket planner names the page that is actually served (#65).
